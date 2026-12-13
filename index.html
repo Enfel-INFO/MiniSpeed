@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b0f17">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="MiniSpeed: latency, jitter, download, upload and loaded latency, measured against Cloudflare's speed test.">
+  <title>MiniSpeed</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <img src="icons/icon.svg" alt="" width="30" height="30">
+      <span>MiniSpeed</span>
+    </div>
+    <div class="topbar-right">
+      <button id="installBtn" class="chip chip-btn" hidden>Install</button>
+      <span id="onlineChip" class="chip"><span class="dot"></span><span id="onlineText">Online</span></span>
+    </div>
+  </header>
+
+  <main>
+    <!-- Network: type + operator / ISP + Cloudflare server -->
+    <section class="net card" aria-label="Network">
+      <div class="net-row">
+        <span class="net-key">Network</span>
+        <span class="net-val" id="netType">—</span>
+      </div>
+      <div class="net-row">
+        <span class="net-key">Operator / ISP</span>
+        <span class="net-val" id="netIsp">—</span>
+      </div>
+      <div class="net-row">
+        <span class="net-key">Server</span>
+        <span class="net-val" id="netServer">Cloudflare</span>
+      </div>
+    </section>
+
+    <!-- Big live number -->
+    <section class="hero" aria-live="polite">
+      <div class="hero-label" id="heroLabel">Download</div>
+      <div class="hero-value">
+        <span id="heroValue">—</span>
+        <span class="hero-unit">Mbit/s</span>
+      </div>
+      <div class="hero-sub" id="heroSub">Tap Start to measure your connection</div>
+      <canvas id="spark" class="spark" height="80" aria-hidden="true"></canvas>
+    </section>
+
+    <!-- Phase indicator -->
+    <section class="phases" aria-label="Test progress">
+      <ol class="steps">
+        <li data-step="latency"><span class="step-dot"></span>Latency</li>
+        <li data-step="download"><span class="step-dot"></span>Download</li>
+        <li data-step="upload"><span class="step-dot"></span>Upload</li>
+        <li data-step="done"><span class="step-dot"></span>Done</li>
+      </ol>
+      <div class="bar"><div class="bar-fill" id="barFill"></div></div>
+    </section>
+
+    <!-- Result cards -->
+    <section class="grid" aria-label="Results">
+      <article class="card metric" id="cardLatency">
+        <h3>Latency</h3>
+        <p><span class="num" id="vLatency">—</span><span class="u">ms</span></p>
+        <small>idle, median of 10</small>
+      </article>
+      <article class="card metric" id="cardJitter">
+        <h3>Jitter</h3>
+        <p><span class="num" id="vJitter">—</span><span class="u">ms</span></p>
+        <small>variation</small>
+      </article>
+      <article class="card metric" id="cardDownload">
+        <h3>Download</h3>
+        <p><span class="num" id="vDownload">—</span><span class="u">Mbit/s</span></p>
+        <small id="sDownload">after 2 s warm-up</small>
+      </article>
+      <article class="card metric" id="cardUpload">
+        <h3>Upload</h3>
+        <p><span class="num" id="vUpload">—</span><span class="u">Mbit/s</span></p>
+        <small id="sUpload">after 2 s warm-up</small>
+      </article>
+      <article class="card metric wide" id="cardLoaded">
+        <h3>Loaded latency</h3>
+        <p><span class="num" id="vLoaded">—</span><span class="u">ms</span></p>
+        <small id="sLoaded">during download, every 500 ms</small>
+      </article>
+    </section>
+
+    <!-- Controls -->
+    <section class="controls">
+      <div class="seg" role="radiogroup" aria-label="Parallel connections">
+        <span class="seg-label">Connections</span>
+        <button class="seg-btn" role="radio" data-conn="1">1</button>
+        <button class="seg-btn" role="radio" data-conn="4">4</button>
+      </div>
+      <div class="buttons">
+        <button id="startBtn" class="btn btn-start">Start</button>
+        <button id="stopBtn" class="btn btn-stop" disabled>Stop</button>
+      </div>
+      <p id="status" class="status" role="status"></p>
+    </section>
+
+    <!-- Measurement details (for the lab questions) -->
+    <details class="card details">
+      <summary>Measurement details</summary>
+      <div id="details" class="details-body"><p class="muted">Run a test to see the raw values.</p></div>
+    </details>
+
+    <!-- History -->
+    <section class="history">
+      <div class="history-head">
+        <h2>History</h2>
+        <div class="history-actions">
+          <button id="exportBtn" class="link-btn">Export CSV</button>
+          <button id="clearBtn" class="link-btn danger">Clear</button>
+        </div>
+      </div>
+      <ul id="historyList" class="history-list"></ul>
+      <p id="historyEmpty" class="muted center">No tests yet.</p>
+    </section>
+
+    <footer class="foot">
+      Measured against <a href="https://speed.cloudflare.com" target="_blank" rel="noopener">speed.cloudflare.com</a>.
+      On mobile data, one test can use up to about 100 MB down and 100 MB up on a fast line.
+    </footer>
+  </main>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
